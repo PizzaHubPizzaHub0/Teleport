@@ -1,0 +1,116 @@
+--// PIZZA HUB V2.0 🍕
+--// by:@PizzaHub0 | tg
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "PizzaHub"
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 260, 0, 320)
+Main.Position = UDim2.new(0.5, -130, 0.5, -160)
+Main.BackgroundColor3 = Color3.fromRGB(255, 204, 0)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = ScreenGui
+Main.ClipsDescendants = true
+Main.Name = "Main"
+
+local Corner = Instance.new("UICorner", Main)
+Corner.CornerRadius = UDim.new(0, 18)
+
+-- Header
+local Header = Instance.new("TextLabel", Main)
+Header.Size = UDim2.new(1, 0, 0, 50)
+Header.BackgroundTransparency = 1
+Header.Text = "🍕 PIZZA HUB V2.0"
+Header.Font = Enum.Font.GothamBold
+Header.TextSize = 18
+Header.TextColor3 = Color3.fromRGB(40, 40, 40)
+
+local Sub = Instance.new("TextLabel", Main)
+Sub.Position = UDim2.new(0, 0, 0, 40)
+Sub.Size = UDim2.new(1, 0, 0, 30)
+Sub.BackgroundTransparency = 1
+Sub.Text = "by:@PizzaHub0 | tg"
+Sub.Font = Enum.Font.Gotham
+Sub.TextSize = 12
+Sub.TextColor3 = Color3.fromRGB(70, 70, 70)
+
+-- Hide Button
+local HideBtn = Instance.new("TextButton", Main)
+HideBtn.Size = UDim2.new(0, 30, 0, 30)
+HideBtn.Position = UDim2.new(1, -35, 0, 5)
+HideBtn.Text = "—"
+HideBtn.Font = Enum.Font.GothamBold
+HideBtn.TextSize = 18
+HideBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+HideBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+HideBtn.BorderSizePixel = 0
+
+Instance.new("UICorner", HideBtn).CornerRadius = UDim.new(1, 0)
+
+-- Player List
+local List = Instance.new("ScrollingFrame", Main)
+List.Position = UDim2.new(0, 10, 0, 80)
+List.Size = UDim2.new(1, -20, 1, -90)
+List.CanvasSize = UDim2.new(0, 0, 0, 0)
+List.ScrollBarImageTransparency = 0.4
+List.BackgroundTransparency = 1
+
+local Layout = Instance.new("UIListLayout", List)
+Layout.Padding = UDim.new(0, 6)
+
+-- Create Buttons
+local function RefreshPlayers()
+    for _, v in pairs(List:GetChildren()) do
+        if v:IsA("TextButton") then
+            v:Destroy()
+        end
+    end
+
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            local Btn = Instance.new("TextButton", List)
+            Btn.Size = UDim2.new(1, 0, 0, 36)
+            Btn.Text = "TP → " .. player.Name
+            Btn.Font = Enum.Font.GothamBold
+            Btn.TextSize = 14
+            Btn.BackgroundColor3 = Color3.fromRGB(255, 230, 120)
+            Btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+            Btn.BorderSizePixel = 0
+            Btn.Parent = List
+
+            Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 12)
+
+            Btn.MouseButton1Click:Connect(function()
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    LocalPlayer.Character.HumanoidRootPart.CFrame =
+                        player.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -2)
+                end
+            end)
+        end
+    end
+
+    task.wait()
+    List.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y + 10)
+end
+
+RefreshPlayers()
+Players.PlayerAdded:Connect(RefreshPlayers)
+Players.PlayerRemoving:Connect(RefreshPlayers)
+
+-- Hide System
+local hidden = false
+HideBtn.MouseButton1Click:Connect(function()
+    hidden = not hidden
+    for _, v in pairs(Main:GetChildren()) do
+        if v ~= HideBtn then
+            v.Visible = not hidden
+        end
+    end
+end)
